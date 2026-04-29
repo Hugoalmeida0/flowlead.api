@@ -1,0 +1,35 @@
+## Ignore build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+
+## Visual Studio
+.vs/
+*.suo
+*.user
+
+## Rider
+.idea/
+
+## NuGet
+packages/
+*.nupkg
+
+## Publish
+publish/
+**/publish/
+
+## Logs
+*.log
+
+## OS
+.DS_Store
+.Thumbs.db
+
+## Editor
+.vscode/
+
+## Secrets
+secrets.json
+appsettings.*.Local.json

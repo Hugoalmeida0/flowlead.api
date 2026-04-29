@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: flowlead-api
+    env: docker
+    dockerfilePath: FlowLead.API/Dockerfile
+    branch: main
+    plan: starter
+    # Set env vars in the Render dashboard for secrets (DATABASE_URL, etc.)
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production

@@ -1,0 +1,6 @@
+@FlowLead.API_HostAddress = http://localhost:5201
+
+GET {{FlowLead.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

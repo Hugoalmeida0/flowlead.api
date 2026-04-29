@@ -1,0 +1,14 @@
+bin/
+obj/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.lock.json
+npm-debug.log
+node_modules/
+.vscode/
+.DS_Store
+*.md
+*.log

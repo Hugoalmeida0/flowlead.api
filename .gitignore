@@ -1,0 +1,44 @@
+# Ignore build outputs
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider/IntelliJ
+.idea/
+
+# NuGet
+packages/
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# Publish
+publish/
+**/publish/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+.Thumbs.db
+
+# IDE
+.vscode/
+
+# Dotnet Core
+*.db
+*.bak
+
+# Ignore local secrets
+secrets.json
+appsettings.*.Local.json

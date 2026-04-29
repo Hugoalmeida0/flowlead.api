@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/.github/">
+    <File Path="copilot-instructions.md" />
+  </Folder>
+  <Project Path="FlowLead.API/FlowLead.API.csproj" />
+  <Project Path="FlowLead.Aplicacao/FlowLead.Aplicacao.csproj" />
+  <Project Path="FlowLead.Dominio/FlowLead.Dominio.csproj" />
+  <Project Path="FlowLead.Infra/FlowLead.Infra.csproj" />
+</Solution>
