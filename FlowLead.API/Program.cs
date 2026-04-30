@@ -1,5 +1,6 @@
 using FlowLead.Aplicacao.Leads.Services;
 using FlowLead.Aplicacao.Usuarios.Services;
+using FlowLead.Aplicacao.Leads.Handlers;
 using FlowLead.Dominio.Leads.Repositorios;
 using FlowLead.Dominio.Transacoes;
 using FlowLead.Dominio.Usuarios.Repositorios;
@@ -38,7 +39,11 @@ builder.Services.AddScoped<NHibernate.ISession>(sp => sp.GetRequiredService<Gere
 
 builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
 builder.Services.AddScoped<ILeadRepositorio, LeadRepositorio>();
+builder.Services.AddScoped<IStageRepositorio, StageRepositorio>();
+builder.Services.AddScoped<ILeadHistoricoRepositorio, LeadHistoricoRepositorio>();
 builder.Services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalhoNHibernate>();
+builder.Services.AddScoped<LeadCommandHandler>();
+builder.Services.AddScoped<LeadQueryHandler>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<LeadService>();
 
