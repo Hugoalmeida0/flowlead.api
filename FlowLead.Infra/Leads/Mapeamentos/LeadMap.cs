@@ -20,6 +20,7 @@ public class LeadMap : ClassMap<Lead>
         References(x => x.Responsavel).Column("responsavel_id").Nullable().Not.Insert().Not.Update();
         Map(x => x.DataCriacao).Column("data_criacao").Not.Nullable();
         Map(x => x.DataAtualizacao).Column("data_atualizacao").Not.Nullable();
+        Map(x => x.ProximoContatoEm).Column("proximo_contato_em").Nullable();
         Map(x => x.Ativo).Column("ativo").Not.Nullable();
     }
 }

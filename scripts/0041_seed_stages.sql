@@ -16,3 +16,7 @@ WHERE NOT EXISTS (SELECT 1 FROM stages WHERE nome = 'Proposta');
 INSERT INTO stages (nome, ordem)
 SELECT 'Fechado', 4
 WHERE NOT EXISTS (SELECT 1 FROM stages WHERE nome = 'Fechado');
+
+INSERT INTO stages (nome, ordem)
+SELECT 'Recusado', 5
+WHERE NOT EXISTS (SELECT 1 FROM stages WHERE nome = 'Recusado');

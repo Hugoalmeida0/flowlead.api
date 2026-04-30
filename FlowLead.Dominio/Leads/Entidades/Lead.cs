@@ -54,6 +54,7 @@ public class Lead
     public virtual Usuario? Responsavel { get; protected set; }
     public virtual DateTime DataCriacao { get; protected set; }
     public virtual DateTime DataAtualizacao { get; protected set; }
+    public virtual DateTime? ProximoContatoEm { get; protected set; }
     public virtual bool Ativo { get; protected set; }
 
     public virtual void Atualizar(
@@ -110,6 +111,12 @@ public class Lead
         }
 
         Ativo = false;
+        AtualizarData();
+    }
+
+    public virtual void AtualizarProximoContato(DateTime? proximoContato)
+    {
+        ProximoContatoEm = proximoContato;
         AtualizarData();
     }
 
