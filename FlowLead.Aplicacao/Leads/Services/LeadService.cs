@@ -1,63 +1,61 @@
+using FlowLead.Aplicacao.Leads.Commands;
 using FlowLead.Aplicacao.Leads.DTOs;
-using FlowLead.Dominio.Leads.Entidades;
-using FlowLead.Dominio.Leads.Enums;
-using FlowLead.Dominio.Leads.Repositorios;
-using FlowLead.Dominio.Transacoes;
-using Mapster;
+using FlowLead.Aplicacao.Leads.Handlers;
 
 namespace FlowLead.Aplicacao.Leads.Services;
 
-public class LeadService(ILeadRepositorio leadRepositorio, IUnidadeDeTrabalho unidadeDeTrabalho)
+public class LeadService(LeadCommandHandler commandHandler, LeadQueryHandler queryHandler)
 {
     public async Task<LeadResponse> CriarLead(CriarLeadRequest request, CancellationToken cancellationToken = default)
     {
-        var lead = new Lead(request.UsuarioId, request.Nome, request.Telefone, request.Email, request.Descricao);
-
-        await unidadeDeTrabalho.BeginTransaction(cancellationToken);
-        try
-        {
-            await leadRepositorio.Adicionar(lead, cancellationToken);
-            await unidadeDeTrabalho.CommitAsync(cancellationToken);
-            return lead.Adapt<LeadResponse>();
-        }
-        catch
-        {
-            await unidadeDeTrabalho.RollbackAsync(cancellationToken);
-            throw;
-        }
+        return await commandHandler.CriarAsync(
+            new CriarLeadCommand(request.Nome, request.Telefone, request.Email, request.StageId, request.Origem, request.ResponsavelId),
+            cancellationToken);
     }
 
-    public async Task<IList<LeadResponse>> ListarLeads(CancellationToken cancellationToken = default)
+    public async Task<LeadResponse> AtualizarLead(int leadId, AtualizarLeadRequest request, CancellationToken cancellationToken = default)
     {
-        var leads = await leadRepositorio.Listar(cancellationToken);
-        return leads.Adapt<List<LeadResponse>>();
+        return await commandHandler.AtualizarAsync(
+            new AtualizarLeadCommand(leadId, request.Nome, request.Telefone, request.Email, request.Origem, request.ResponsavelId),
+            cancellationToken);
     }
 
-    public async Task<LeadResponse> AlterarStatusAsync(
-        int leadId,
-        StatusLead novoStatus,
+    public async Task<LeadResponse> MoverLead(int leadId, MoverLeadRequest request, CancellationToken cancellationToken = default)
+    {
+        return await commandHandler.MoverAsync(new MoverLeadCommand(leadId, request.StageId, request.UsuarioId), cancellationToken);
+    }
+
+    public async Task ExcluirLead(int leadId, CancellationToken cancellationToken = default)
+    {
+        await commandHandler.ExcluirAsync(new ExcluirLeadCommand(leadId), cancellationToken);
+    }
+
+    public async Task<LeadResponse> ObterLeadPorId(int leadId, CancellationToken cancellationToken = default)
+    {
+        return await queryHandler.ObterPorIdAsync(leadId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<LeadResponse>> ListarLeads(
+        int? stageId = null,
+        string? origem = null,
+        DateTime? dataInicio = null,
+        DateTime? dataFim = null,
+        int? responsavelId = null,
+        bool? ativo = null,
         CancellationToken cancellationToken = default)
     {
-        await unidadeDeTrabalho.BeginTransaction(cancellationToken);
-        try
-        {
-            var lead = await leadRepositorio.ObterPorId(leadId, cancellationToken);
-            if (lead is null)
-            {
-                throw new KeyNotFoundException("Lead não encontrado.");
-            }
+        return await queryHandler.ListarAsync(
+            new ListarLeadsQuery(stageId, origem, dataInicio, dataFim, responsavelId, ativo),
+            cancellationToken);
+    }
 
-            lead.AlterarStatus(novoStatus);
+    public async Task<IReadOnlyList<LeadHistoricoResponse>> ObterHistorico(int leadId, CancellationToken cancellationToken = default)
+    {
+        return await queryHandler.ObterHistoricoAsync(leadId, cancellationToken);
+    }
 
-            await leadRepositorio.Atualizar(lead, cancellationToken);
-            await unidadeDeTrabalho.CommitAsync(cancellationToken);
-
-            return lead.Adapt<LeadResponse>();
-        }
-        catch
-        {
-            await unidadeDeTrabalho.RollbackAsync(cancellationToken);
-            throw;
-        }
+    public async Task<PipelineResponse> ObterPipeline(CancellationToken cancellationToken = default)
+    {
+        return await queryHandler.ObterPipelineAsync(cancellationToken);
     }
 }

@@ -9,5 +9,6 @@ public class LeadMapsterProfile : IRegister
     public void Register(TypeAdapterConfig config)
     {
         config.NewConfig<Lead, LeadResponse>();
+        config.NewConfig<LeadHistorico, LeadHistoricoResponse>();
     }
 }

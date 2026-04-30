@@ -9,54 +9,112 @@ public class Lead
     {
     }
 
-    public Lead(int usuarioId, string nome, string telefone, string? email = null, string? descricao = null)
+    public Lead(
+        string nome,
+        string? telefone = null,
+        string? email = null,
+        int stageId = 0,
+        string? origem = null,
+        int? responsavelId = null)
     {
-        if (usuarioId <= 0)
-        {
-            throw new ArgumentException("UsuarioId é obrigatório.", nameof(usuarioId));
-        }
-
         if (string.IsNullOrWhiteSpace(nome))
         {
             throw new ArgumentException("Nome é obrigatório.", nameof(nome));
         }
 
-        if (string.IsNullOrWhiteSpace(telefone))
+        if (stageId <= 0)
         {
-            throw new ArgumentException("Telefone é obrigatório.", nameof(telefone));
+            throw new ArgumentException("StageId é obrigatório.", nameof(stageId));
         }
 
-        UsuarioId = usuarioId;
+        if (responsavelId.HasValue && responsavelId <= 0)
+        {
+            throw new ArgumentException("ResponsavelId inválido.", nameof(responsavelId));
+        }
+
         Nome = nome;
         Telefone = telefone;
         Email = email;
-        Descricao = descricao;
-        Status = StatusLead.NOVO;
-        DataCriacao = DateTime.Now;
+        StageId = stageId;
+        Origem = origem;
+        ResponsavelId = responsavelId;
+        Ativo = true;
+        DataCriacao = DateTime.UtcNow;
+        DataAtualizacao = DataCriacao;
     }
 
     public virtual int Id { get; protected set; }
-    public virtual int UsuarioId { get; protected set; }
-    public virtual Usuario? Usuario { get; protected set; }
+    public virtual int StageId { get; protected set; }
+    public virtual Stage? Stage { get; protected set; }
     public virtual string Nome { get; protected set; } = string.Empty;
-    public virtual string Telefone { get; protected set; } = string.Empty;
+    public virtual string? Telefone { get; protected set; }
     public virtual string? Email { get; protected set; }
-    public virtual string? Descricao { get; protected set; }
-    public virtual StatusLead Status { get; protected set; }
+    public virtual string? Origem { get; protected set; }
+    public virtual int? ResponsavelId { get; protected set; }
+    public virtual Usuario? Responsavel { get; protected set; }
     public virtual DateTime DataCriacao { get; protected set; }
+    public virtual DateTime DataAtualizacao { get; protected set; }
+    public virtual bool Ativo { get; protected set; }
 
-    public virtual void AlterarStatus(StatusLead novoStatus)
+    public virtual void Atualizar(
+        string nome,
+        string? telefone,
+        string? email,
+        string? origem,
+        int? responsavelId)
     {
-        if (!Enum.IsDefined(typeof(StatusLead), novoStatus))
+        if (string.IsNullOrWhiteSpace(nome))
         {
-            throw new ArgumentException("Status inválido.", nameof(novoStatus));
+            throw new ArgumentException("Nome é obrigatório.", nameof(nome));
         }
 
-        if (Status == novoStatus)
+        if (responsavelId.HasValue && responsavelId <= 0)
+        {
+            throw new ArgumentException("ResponsavelId inválido.", nameof(responsavelId));
+        }
+
+        Nome = nome;
+        Telefone = telefone;
+        Email = email;
+        Origem = origem;
+        ResponsavelId = responsavelId;
+        AtualizarData();
+    }
+
+    public virtual void MoverPara(int stageId)
+    {
+        if (stageId <= 0)
+        {
+            throw new ArgumentException("StageId é obrigatório.", nameof(stageId));
+        }
+
+        if (!Ativo)
+        {
+            throw new InvalidOperationException("Não é possível mover um lead inativo.");
+        }
+
+        if (StageId == stageId)
         {
             return;
         }
 
-        Status = novoStatus;
+        StageId = stageId;
+        AtualizarData();
+    }
+
+    public virtual void Desativar()
+    {
+        if (!Ativo)
+        {
+            return;
+        }
+
+        Ativo = false;
+        AtualizarData();
+    }
+
+    private void AtualizarData()
+    {
+        DataAtualizacao = DateTime.UtcNow;
     }
 }
