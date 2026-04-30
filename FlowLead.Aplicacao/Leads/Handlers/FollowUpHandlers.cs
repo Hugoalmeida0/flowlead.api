@@ -44,7 +44,13 @@ public class FollowUpHandler(
 
             await unidadeDeTrabalho.CommitAsync(cancellationToken);
 
-            return new FollowUpResponse(follow.Id, follow.LeadId, follow.DataContato, follow.Motivo, follow.Observacao, follow.CriadoEm);
+            return new FollowUpResponse(
+                follow.Id,
+                follow.LeadId,
+                follow.DataContato.ToUniversalTime().ToString("o"),
+                follow.Motivo,
+                follow.Observacao,
+                follow.CriadoEm.ToUniversalTime().ToString("o"));
         }
         catch
         {
@@ -65,7 +71,7 @@ public class FollowUpHandler(
 
         var lista = consulta.OrderBy(f => f.DataContato).ToList();
 
-        return lista.Select(f => new FollowUpResponse(f.Id, f.LeadId, f.DataContato, f.Motivo, f.Observacao, f.CriadoEm)).ToList();
+        return lista.Select(f => new FollowUpResponse(f.Id, f.LeadId, f.DataContato.ToUniversalTime().ToString("o"), f.Motivo, f.Observacao, f.CriadoEm.ToUniversalTime().ToString("o"))).ToList();
     }
 
     public async Task<IReadOnlyList<AgendaEventoResponse>> ObterAgenda(DateTime? data = null, CancellationToken cancellationToken = default)
@@ -83,6 +89,6 @@ public class FollowUpHandler(
         var leads = lista.Select(f => f.LeadId).Distinct().ToList();
         var leadsObjs = leadRepositorio.Consultar(l => leads.Contains(l.Id)).ToDictionary(l => l.Id, l => l.Nome);
 
-        return lista.Select(f => new AgendaEventoResponse(f.LeadId, leadsObjs.TryGetValue(f.LeadId, out var nome) ? nome : string.Empty, f.Motivo, f.DataContato)).ToList();
+        return lista.Select(f => new AgendaEventoResponse(f.LeadId, leadsObjs.TryGetValue(f.LeadId, out var nome) ? nome : string.Empty, f.Motivo, f.DataContato.ToUniversalTime().ToString("o"))).ToList();
     }
 }
