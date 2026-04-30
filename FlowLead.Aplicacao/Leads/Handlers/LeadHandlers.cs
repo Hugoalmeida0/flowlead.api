@@ -170,6 +170,42 @@ public class LeadCommandHandler(
         return stagePadrao.Id;
     }
 
+    public async Task<LeadHistoricoResponse> CriarNotaAsync(int leadId, CriarNotaCommand command, CancellationToken cancellationToken = default)
+    {
+        await unidadeDeTrabalho.BeginTransaction(cancellationToken);
+        try
+        {
+            var lead = await leadRepositorio.ObterPorId(leadId, cancellationToken);
+            if (lead is null)
+            {
+                throw new KeyNotFoundException("Lead não encontrado.");
+            }
+
+            if (!lead.Ativo)
+            {
+                throw new InvalidOperationException("Lead inativo.");
+            }
+
+            var nota = LeadHistorico.Criar(lead.Id, TipoHistoricoLead.NOTA, command.Descricao, command.UsuarioId);
+
+            await leadHistoricoRepositorio.Adicionar(nota, cancellationToken);
+
+            await unidadeDeTrabalho.CommitAsync(cancellationToken);
+            return new LeadHistoricoResponse(
+                nota.Id,
+                nota.LeadId,
+                nota.Tipo.ToString(),
+                nota.Descricao,
+                nota.Data,
+                nota.UsuarioId);
+        }
+        catch
+        {
+            await unidadeDeTrabalho.RollbackAsync(cancellationToken);
+            throw;
+        }
+    }
+
     private async Task<LeadResponse> MontarRespostaAsync(Lead lead, CancellationToken cancellationToken)
     {
         var stage = await stageRepositorio.ObterPorId(lead.StageId, cancellationToken);

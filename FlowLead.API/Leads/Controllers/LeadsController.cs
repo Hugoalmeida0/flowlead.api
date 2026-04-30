@@ -108,4 +108,22 @@ public class LeadsController(LeadService leadService) : ControllerBase
             return NotFound(new { message = "Lead não encontrado." });
         }
     }
+
+    [HttpPost("{id:int}/notas")]
+    public async Task<IActionResult> CriarNota([FromRoute] int id, [FromBody] CriarNotaRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var nota = await leadService.CriarNota(id, request, cancellationToken);
+            return CreatedAtAction(nameof(ObterHistorico), new { id }, nota);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { message = "Lead não encontrado." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

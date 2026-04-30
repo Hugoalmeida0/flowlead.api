@@ -54,6 +54,11 @@ public class LeadService(LeadCommandHandler commandHandler, LeadQueryHandler que
         return await queryHandler.ObterHistoricoAsync(leadId, cancellationToken);
     }
 
+    public async Task<LeadHistoricoResponse> CriarNota(int leadId, CriarNotaRequest request, CancellationToken cancellationToken = default)
+    {
+        return await commandHandler.CriarNotaAsync(leadId, new CriarNotaCommand(leadId, request.Descricao, null), cancellationToken);
+    }
+
     public async Task<PipelineResponse> ObterPipeline(CancellationToken cancellationToken = default)
     {
         return await queryHandler.ObterPipelineAsync(cancellationToken);
