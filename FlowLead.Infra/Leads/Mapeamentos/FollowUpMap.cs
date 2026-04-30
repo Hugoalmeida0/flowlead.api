@@ -9,7 +9,7 @@ public class FollowUpMap : ClassMap<FollowUp>
     {
         Table("followups");
 
-        Id(x => x.Id).Column("id").GeneratedBy.Identity();
+        Id(x => x.Id).Column("id").GeneratedBy.Sequence("followups_id_seq");
         Map(x => x.LeadId).Column("lead_id").Not.Nullable();
         References(x => x.Lead).Column("lead_id").Not.Insert().Not.Update();
         Map(x => x.DataContato).Column("data_contato").Not.Nullable();
